@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NFC Data Viewer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/css/bootstrap.min.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        /* Global Styles */
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #f0f4f8, #d9e7f7);
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        h1 {
+            text-align: center;
+            color: #4a90e2;
+            font-size: 32px;
+            margin-bottom: 20px;
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        /* Table Styles */
+        .table-container {
+            max-width: 900px;
+            width: 100%;
+            background: white;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 30px;
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #4a90e2;
+            color: #000; /* Changed color to black */
+            font-weight: bold;
+        }
+
+        td {
+            background-color: #f9f9f9;
+            transition: background-color 0.3s;
+        }
+
+        tr:nth-child(even) td {
+            background-color: #f1f4f8;
+        }
+
+        tr:hover td {
+            background-color: #e0ebf7;
+        }
+
+        /* NFC Card Styles */
+        .nfc-card-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            animation: fadeIn 1.5s ease-in-out;
+        }
+
+        .nfc-card {
+            background-image: url('https://www.freepik.com/free-vector/credit-card-digital-concept-background_22451361.htm#fromView=keyword&page=1&position=4&uuid=d00c783a-7692-4975-a070-73718a98633d');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            width: 300px;
+            padding: 20px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+            transform: scale(1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .nfc-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+        }
+
+        .nfc-card-info {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .nfc-card-info h2 {
+            font-size: 18px;
+            margin: 0;
+            font-weight: normal;
+        }
+
+        .nfc-card-info p {
+            font-size: 14px;
+            margin: 6px 0;
+        }
+
+        /* Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <h1>NFC Data Viewer</h1>
+    <div class="table-container">
+        <table class="table table-striped table-bordered">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>UID</th>
+                    <th>Card Type</th>
+                    <th>UID Length</th>
+                    <th>Expiration Date</th>
+                    <th>Date and Time</th>
+                </tr>
+            </thead>
+            <tbody id="nfc-data">
+                <!-- Data will be inserted here by jQuery -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Card Display Section -->
+    <div class="nfc-card-container">
+        <!-- JavaScript will add NFC cards here -->
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            fetch('/view_nfc_data')
+                .then(response => response.json())
+                .then(data => {
+                    data.forEach(item => {
+                        // Add data to table
+                        $('#nfc-data').append(`
+                            <tr>
+                                <td>${item.id}</td>
+                                <td>${item.uid}</td>
+                                <td>${item.card_type}</td>
+                                <td>${item.uid_length}</td>
+                                <td>${item.expiration_date}</td>
+                                <td>${item.date_time}</td>
+                            </tr>
+                        `);
+
+                        // Create NFC card layout
+                        $('.nfc-card-container').append(`
+                            <div class="nfc-card">
+                                <div class="nfc-card-info">
+                                    <h2>UID Data: ${item.uid}</h2>
+                                    <p><strong>Card Type:</strong> ${item.card_type}</p>
+                                    <p><strong>UID Length:</strong> ${item.uid_length}</p>
+                                    <p><strong>Expiration Date:</strong> ${item.expiration_date}</p>
+                                    <p><strong>Date:</strong> ${item.date_time.split(' ')[0]} &nbsp; <strong>Time:</strong> ${item.date_time.split(' ')[1]}</p>
+                                </div>
+                            </div>
+                        `);
+                    });
+                })
+                .catch(error => console.error('Error fetching NFC data:', error));
+        });
+    </script>
+</body>
+</html>
+

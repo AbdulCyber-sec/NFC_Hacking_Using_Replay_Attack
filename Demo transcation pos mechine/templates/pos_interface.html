@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compact POS Machine</title>
+    <style>
+        /* General Page Styling */
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            background-color: #000;
+            position: relative;
+        }
+
+        /* Background Glow Animation */
+        #glow-bg {
+            position: absolute;
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(0,123,255,0.5), transparent);
+            border-radius: 50%;
+            animation: glow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            0% { transform: scale(1); opacity: 0.7; }
+            100% { transform: scale(1.2); opacity: 1; }
+        }
+
+        /* POS Machine Container */
+        #pos-machine {
+            width: 280px;
+            padding: 20px;
+            background-color: #85c1e9;
+            border-radius: 10px;
+            box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Display Screen with Fade-In Animation */
+        #display-screen {
+            background-color: #333;
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 15px;
+            box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.2);
+            transition: background-color 0.3s, color 0.3s;
+            opacity: 0;
+            animation: fadeIn 1s forwards;
+        }
+
+        @keyframes fadeIn {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+        /* Success Message Style */
+        .success-message {
+            background-color: #28a745 !important;
+            color: #fff !important;
+        }
+
+        /* Numeric Keypad with Hover Effect */
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+        }
+
+        .key {
+            background-color: #007bff;
+            color: white;
+            font-size: 18px;
+            padding: 15px;
+            border-radius: 6px;
+            border: none;
+            transition: background-color 0.3s, transform 0.2s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        .key:hover {
+            transform: scale(1.05);
+            box-shadow: 0px 0px 8px rgba(0, 123, 255, 0.8);
+        }
+
+        .key:active {
+            transform: scale(0.95);
+            background-color: #0056b3;
+        }
+
+        /* Amount Display with Bounce Effect */
+        #amount-display {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            animation: bounce 0.2s ease;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        /* Action Buttons */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            gap: 5px;
+            margin-top: 10px;
+        }
+
+        .control-btn {
+            width: 48%;
+            font-size: 14px;
+            padding: 10px;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.3s;
+        }
+
+        .control-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .btn-clear {
+            background-color: #dc3545;
+        }
+
+        .btn-clear:hover {
+            background-color: #c82333;
+        }
+
+        .btn-submit {
+            background-color: #28a745;
+        }
+
+        .btn-submit:hover {
+            background-color: #218838;
+        }
+    </style>
+</head>
+<body>
+    <div id="glow-bg"></div>
+    <div id="pos-machine">
+        <div id="display-screen">
+            <p id="status-message">Please Swipe Your Card</p>
+        </div>
+
+        <div id="amount-display">₹0.00</div>
+
+        <!-- Numeric Keypad -->
+        <div class="keypad">
+            <button class="key" onclick="addDigit(1)">1</button>
+            <button class="key" onclick="addDigit(2)">2</button>
+            <button class="key" onclick="addDigit(3)">3</button>
+            <button class="key" onclick="addDigit(4)">4</button>
+            <button class="key" onclick="addDigit(5)">5</button>
+            <button class="key" onclick="addDigit(6)">6</button>
+            <button class="key" onclick="addDigit(7)">7</button>
+            <button class="key" onclick="addDigit(8)">8</button>
+            <button class="key" onclick="addDigit(9)">9</button>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="controls">
+            <button class="control-btn btn-clear" onclick="clearAmount()">Clear</button>
+            <button class="key" onclick="addDigit(0)">0</button>
+            <button class="control-btn btn-submit" onclick="processTransaction()">Submit</button>
+        </div>
+    </div>
+
+    <script>
+        let amount = 0;
+        let nfcData = "";
+
+        function addDigit(digit) {
+            amount = amount * 10 + digit;
+            updateAmountDisplay();
+            document.getElementById("amount-display").classList.add("bounce");
+            setTimeout(() => {
+                document.getElementById("amount-display").classList.remove("bounce");
+            }, 200);
+        }
+
+        function updateAmountDisplay() {
+            document.getElementById("amount-display").innerText = `₹${(amount / 100).toFixed(2)}`;
+        }
+
+        function clearAmount() {
+            amount = 0;
+            updateAmountDisplay();
+            document.getElementById("status-message").innerText = "Please Swipe Your Card";
+            document.getElementById("display-screen").classList.remove("success-message");
+        }
+
+        function simulateCardRead() {
+            nfcData = "1234ABCD";
+            document.getElementById("status-message").innerText = "Card Detected! Enter Amount:";
+        }
+
+        async function processTransaction() {
+            if (!nfcData) {
+                alert("Please swipe your card first.");
+                return;
+            }
+            if (amount <= 0) {
+                alert("Please enter a valid amount.");
+                return;
+            }
+
+            const response = await fetch('/save_transaction', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `nfc_data=${nfcData}&amount=${amount / 100}`
+            });
+
+            const data = await response.json();
+
+            if (data.message === "Transaction Successful") {
+                document.getElementById("status-message").innerText = "Transaction Successful";
+                document.getElementById("display-screen").classList.add("success-message");
+                setTimeout(clearAmount, 3000);
+            } else {
+                document.getElementById("status-message").innerText = data.message;
+            }
+        }
+
+        setTimeout(simulateCardRead, 3000);
+    </script>
+</body>
+</html>
+
